@@ -119,6 +119,11 @@
                         Pendulums have been used for centuries in clocks. The consistent period of oscillation
                         makes them perfect timekeepers—change the length to adjust the time.
                     </p>
+                    <p>Try it at 10°: time one full swing from a turning point back to the same
+                        turning point with a length of 0.5 m. Predict the time at 2.0 m, then test
+                        it. Four times the length gives twice the period (about 1.42 s and 2.84 s
+                        on Earth). This view uses the small-angle model throughout; at large
+                        angles a real pendulum takes longer.</p>
                 </div>
 
                 <div class="ai-links">
@@ -348,7 +353,8 @@
         class MotionVisual extends BaseVisual {
             constructor(id) {
                 super(id);
-                this.time = 0;
+                this.phase = 0;
+                this.lastUpdate = performance.now();
                 this.length = 1.5;
                 this.angle = 30;
 
@@ -357,6 +363,7 @@
                 const angleInput = document.getElementById('input-angle');
 
                 lengthInput.addEventListener('input', (e) => {
+                    this.advancePhase();
                     this.length = parseFloat(e.target.value);
                     document.getElementById('val-length').textContent = e.target.value;
                 });
@@ -367,12 +374,19 @@
                 });
             }
 
+            advancePhase() {
+                const now = performance.now();
+                const elapsed = (now - this.lastUpdate) / 1000;
+                this.phase = (this.phase + elapsed * Math.sqrt(9.8 / this.length)) % (2 * Math.PI);
+                this.lastUpdate = now;
+            }
+
             draw() {
                 this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                this.time += 0.03;
+                this.advancePhase();
 
                 const maxAngle = this.angle * Math.PI / 180;
-                const currentAngle = maxAngle * Math.sin(this.time);
+                const currentAngle = maxAngle * Math.cos(this.phase);
 
                 // Compute dynamic length so pendulum never swings off left/right/bottom edges
                 const maxAllowedWidth = (this.canvas.width / this.scale) * 0.45;
